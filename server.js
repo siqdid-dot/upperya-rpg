@@ -29,14 +29,20 @@ function broadcast(obj, except) {
 }
 wss.on("connection", ws => {
   const id = Math.random().toString(36).slice(2, 10);
-  const player = { id, name: "冒險者-" + id.slice(0,3), x: 0, y: 0, z: 0, rot: 0, level: 1 };
+  const player = { id, name: "冒險者-" + id.slice(0,3), character: "kaneki", x: 0, y: 0, z: 0, rot: 0, level: 1 };
   players.set(id, player);
   send(ws, { type:"welcome", id, players:[...players.values()] });
   broadcast({ type:"join", player }, ws);
   ws.on("message", raw => {
     let msg; try { msg = JSON.parse(raw.toString()); } catch { return; }
     const p = players.get(id); if (!p) return;
-    if (msg.type === "move") {
+    if (msg.type === "select") {
+      const allowed = ["kaneki", "touka", "juuzou", "tsukiyama", "hide"];
+      if (typeof msg.name === "string") p.name = msg.name.slice(0,16) || p.name;
+      if (allowed.includes(msg.character)) p.character = msg.character;
+      broadcast({ type:"character", player:p }, ws);
+      send(ws, { type:"selected", player:p });
+    } else if (msg.type === "move") {
       p.x = clamp(Number(msg.x)||0, -180, 180);
       p.z = clamp(Number(msg.z)||0, -180, 180);
       p.rot = Number(msg.rot)||0;

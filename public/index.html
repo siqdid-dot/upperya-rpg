@@ -19,7 +19,15 @@
 <div id="toast"></div>
 <div id="chat"><div id="messages"><div class="msg system">歡迎來到星界物語 Online！</div></div><input id="chatInput" maxlength="120" placeholder="輸入訊息，按 Enter 傳送…"></div>
 <div id="start">
-  <div class="start-card"><div class="logo">✦</div><h1>星界物語 Online</h1><p>在蒼月平原展開你的冒險</p><input id="nameInput" maxlength="16" value="星界旅人" aria-label="角色名稱"><button id="play">進入世界</button><small>WASD 移動 · 滑鼠控制視角 · 點擊攻擊</small></div>
+  <div class="start-card character-card"><div class="logo">✦</div><h1>東京喰種：星界物語</h1><p>選擇你的角色，進入喰種與搜查官的世界</p>
+    <div id="characterChoices" class="character-choices">
+      <button class="character-option selected" data-character="kaneki"><span class="portrait kaneki">金</span><b>金木研</b><small>獨眼之王 · 鱗赫</small></button>
+      <button class="character-option" data-character="touka"><span class="portrait touka">董</span><b>霧嶋董香</b><small>兔子 · 羽赫</small></button>
+      <button class="character-option" data-character="juuzou"><span class="portrait juuzou">鈴</span><b>鈴屋什造</b><small>白髮搜查官 · 庫因克</small></button>
+      <button class="character-option" data-character="tsukiyama"><span class="portrait tsukiyama">月</span><b>月山習</b><small>美食家 · 甲赫</small></button>
+      <button class="character-option" data-character="hide"><span class="portrait hide">英</span><b>永近英良</b><small>金髮 · 夥伴</small></button>
+    </div>
+    <label class="name-label" for="nameInput">玩家名稱</label><input id="nameInput" maxlength="16" value="星界旅人" aria-label="玩家名稱"><button id="play">確認角色並進入世界</button><small>WASD 移動 · 滑鼠控制視角 · 點擊／空白鍵攻擊</small></div>
 </div>
 <script type="module" src="/game.js"></script>
 </body></html>
