@@ -36,13 +36,7 @@ wss.on("connection", ws => {
   ws.on("message", raw => {
     let msg; try { msg = JSON.parse(raw.toString()); } catch { return; }
     const p = players.get(id); if (!p) return;
-    if (msg.type === "select") {
-      const allowed = ["kaneki", "touka", "juuzou", "tsukiyama", "hide"];
-      if (typeof msg.name === "string") p.name = msg.name.slice(0,16) || p.name;
-      if (allowed.includes(msg.character)) p.character = msg.character;
-      broadcast({ type:"character", player:p }, ws);
-      send(ws, { type:"selected", player:p });
-    } else if (msg.type === "move") {
+    if (msg.type === "move") {
       p.x = clamp(Number(msg.x)||0, -180, 180);
       p.z = clamp(Number(msg.z)||0, -180, 180);
       p.rot = Number(msg.rot)||0;
@@ -50,6 +44,7 @@ wss.on("connection", ws => {
       broadcast({ type:"move", player:p }, ws);
     } else if (msg.type === "name" && typeof msg.name === "string") {
       p.name = msg.name.slice(0,16) || p.name;
+      if (typeof msg.character === "string" && ["kaneki","touka","juuzou","tsukiyama","hide"].includes(msg.character)) p.character = msg.character;
       broadcast({ type:"rename", player:p });
     } else if (msg.type === "chat" && typeof msg.text === "string") {
       broadcast({ type:"chat", id, name:p.name, text:msg.text.slice(0,120) });
