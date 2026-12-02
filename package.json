@@ -1,0 +1,8 @@
+{
+  "name": "anime-open-world-mmorpg",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playable 3D anime fantasy MMORPG starter with real-time WebSocket multiplayer",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星界物語 Online</title>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div class="brand"><span class="gem">✦</span><div><b>星界物語</b><small>ASTRAL CHRONICLES ONLINE</small></div></div>
+  <div class="status"><b id="playerName">冒險者</b><span id="level">Lv. 1</span><div class="bar"><i id="hpbar"></i></div><small>HP <span id="hp">100</span> / 100　 EXP <span id="xp">0</span> / 100</small></div>
+  <div class="world">第一區域 · 蒼月平原 <span class="online">● <span id="online">1</span> 位玩家在線</span></div>
+  <div class="quest"><b>新手委託</b><p>擊敗 3 隻史萊姆</p><small>擊敗數：<span id="kills">0</span> / 3</small></div>
+  <div class="help">WASD 移動　滑鼠轉向　左鍵／空白鍵 攻擊<br>Enter 開啟聊天　靠近史萊姆後攻擊</div>
+</div>
+<div id="crosshair">✧</div>
+<div id="toast"></div>
+<div id="chat"><div id="messages"><div class="msg system">歡迎來到星界物語 Online！</div></div><input id="chatInput" maxlength="120" placeholder="輸入訊息，按 Enter 傳送…"></div>
+<div id="start">
+  <div class="start-card"><div class="logo">✦</div><h1>星界物語 Online</h1><p>在蒼月平原展開你的冒險</p><input id="nameInput" maxlength="16" value="星界旅人" aria-label="角色名稱"><button id="play">進入世界</button><small>WASD 移動 · 滑鼠控制視角 · 點擊攻擊</small></div>
+</div>
+<script type="module" src="/game.js"></script>
+</body></html>
