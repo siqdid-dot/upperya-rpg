@@ -1,32 +1,19 @@
 <!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星界物語 Online</title>
-<link rel="stylesheet" href="/style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head>
-<body>
-<div id="game"></div>
-<div id="hud">
-  <div class="brand"><span class="gem">✦</span><div><b>星界物語</b><small>ASTRAL CHRONICLES ONLINE</small></div></div>
-  <div class="status"><b id="playerName">冒險者</b><span id="level">Lv. 1</span><div class="bar"><i id="hpbar"></i></div><small>HP <span id="hp">100</span> / 100　 EXP <span id="xp">0</span> / 100</small></div>
-  <div class="world">第一區域 · 蒼月平原 <span class="online">● <span id="online">1</span> 位玩家在線</span></div>
-  <div class="quest"><b>新手委託</b><p>擊敗 3 隻史萊姆</p><small>擊敗數：<span id="kills">0</span> / 3</small></div>
-  <div class="help">WASD 移動　滑鼠轉向　左鍵／空白鍵 攻擊<br>Enter 開啟聊天　靠近史萊姆後攻擊</div>
-</div>
-<div id="crosshair">✧</div><div id="toast"></div>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星界物語 Online</title><link rel="stylesheet" href="/style.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head>
+<body><div id="game"></div>
+<div id="hud"><div class="brand"><span class="gem">✦</span><div><b>星界物語</b><small>ASTRAL CHRONICLES ONLINE</small></div></div>
+<div class="status"><b id="playerName">冒險者</b><span id="level">Lv. 1</span><div class="bar"><i id="hpbar"></i></div><small>HP <span id="hp">100</span> / <span id="maxHp">100</span>　 EXP <span id="xp">0</span> / 100</small><small class="gold">✦ <span id="gold">0</span> G</small></div>
+<div class="world"><span id="zoneName">第一區域 · 蒼月平原</span> <span class="online">● <span id="online">1</span> 位玩家在線</span></div>
+<div class="quest" id="questHud"><b>新手委託</b><p id="questText">擊敗 3 隻史萊姆</p><small id="questProgress">進度：0 / 3</small></div>
+<div class="help">WASD 移動　滑鼠轉向　左鍵／空白鍵 普攻<br>1～4 技能　E 與 NPC／傳送門互動　I 背包　J 委託　Enter 聊天</div>
+<div class="skillbar"><button data-skill="1"><b>1</b><span>赫子突刺</span><small>Q</small></button><button data-skill="2"><b>2</b><span>赫子橫掃</span><small>W</small></button><button data-skill="3"><b>3</b><span>血肉再生</span><small>E</small></button><button data-skill="4"><b>4</b><span>獨眼覺醒</span><small>R</small></button></div>
+</div><div id="crosshair">✧</div><div id="toast"></div>
 <div id="chat"><div id="messages"><div class="msg system">歡迎來到星界物語 Online！</div></div><input id="chatInput" maxlength="120" placeholder="輸入訊息，按 Enter 傳送…"></div>
-<div id="start"><div class="start-card character-select">
-  <div class="logo">✦</div><h1>星界物語 Online</h1><p>選擇你的東京喰種角色，進入蒼月平原</p>
-  <div class="character-grid" id="characterGrid">
-    <button class="character-card selected" data-character="kaneki"><span class="portrait kaneki"></span><b>金木研</b><small>獨眼之王 · 鱗赫</small></button>
-    <button class="character-card" data-character="touka"><span class="portrait touka"></span><b>霧嶋董香</b><small>兔子 · 羽赫</small></button>
-    <button class="character-card" data-character="juuzou"><span class="portrait juuzou"></span><b>鈴屋什造</b><small>CCG · 庫因克</small></button>
-    <button class="character-card" data-character="tsukiyama"><span class="portrait tsukiyama"></span><b>月山習</b><small>美食家 · 甲赫</small></button>
-    <button class="character-card" data-character="hide"><span class="portrait hide"></span><b>永近英良</b><small>人類 · 情報支援</small></button>
-  </div>
-  <input id="nameInput" maxlength="16" value="星界旅人" aria-label="玩家名稱"><button id="play">確認角色並進入世界</button><small>3D 日系動漫風角色原型 · WASD 移動 · 滑鼠控制視角</small>
-</div></div>
-<script type="module" src="/game.js"></script>
-</body></html>
+<div id="panel" class="panel hidden"><button class="close" id="closePanel">✕</button><div id="panelContent"></div></div>
+<div id="start"><div class="start-card character-select"><div class="logo">✦</div><h1>星界物語 Online</h1><p>登入你的帳號，繼續冒險旅程</p>
+<div class="auth-tabs"><button id="loginTab" class="active">登入</button><button id="registerTab">註冊新帳號</button></div>
+<input id="accountInput" maxlength="16" placeholder="帳號（3～16 字元）" autocomplete="username"><input id="passwordInput" type="password" maxlength="72" placeholder="密碼（至少 6 字元）" autocomplete="current-password">
+<p class="choose-title">選擇東京喰種角色（角色進度會保存）</p><div class="character-grid" id="characterGrid">
+<button class="character-card selected" data-character="kaneki"><span class="portrait kaneki"></span><b>金木研</b><small>獨眼之王 · 鱗赫</small></button><button class="character-card" data-character="touka"><span class="portrait touka"></span><b>霧嶋董香</b><small>兔子 · 羽赫</small></button><button class="character-card" data-character="juuzou"><span class="portrait juuzou"></span><b>鈴屋什造</b><small>CCG · 庫因克</small></button><button class="character-card" data-character="tsukiyama"><span class="portrait tsukiyama"></span><b>月山習</b><small>美食家 · 甲赫</small></button><button class="character-card" data-character="hide"><span class="portrait hide"></span><b>永近英良</b><small>人類 · 情報支援</small></button></div>
+<button id="play">登入並進入世界</button><small id="authHint">新玩家請先註冊帳號。角色進度會保存於伺服器。</small></div></div>
+<script type="module" src="/game.js"></script></body></html>
