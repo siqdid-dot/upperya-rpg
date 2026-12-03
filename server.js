@@ -6,12 +6,22 @@ const WebSocket = require('ws');
 
 const PORT = process.env.PORT || 3000;
 const ROOT = path.join(__dirname, 'public');
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'accounts.json');
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let accounts = {};
-try { accounts = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch {}
-function saveDB() { fs.writeFileSync(DB_FILE, JSON.stringify(accounts, null, 2)); }
+let accounts = Object.create(null);
+try {
+  const loaded = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  if (loaded && typeof loaded === 'object' && !Array.isArray(loaded)) accounts = Object.assign(Object.create(null), loaded);
+} catch (err) {
+  if (err.code !== 'ENOENT') console.error('帳號資料讀取失敗：', err.message);
+}
+function saveDB() {
+  const temp = DB_FILE + '.tmp';
+  fs.writeFileSync(temp, JSON.stringify(accounts, null, 2), { mode: 0o600 });
+  fs.renameSync(temp, DB_FILE);
+}
+function normalizeUsername(value) { return String(value || '').trim().normalize('NFKC').toLocaleLowerCase('en-US'); }
 const sessions = new Map();
 const players = new Map();
 const allowedCharacters = ['kaneki','touka','juuzou','tsukiyama','hide'];
@@ -59,26 +69,32 @@ function safeProfile(p = {}) {
 function json(res, code, data) { res.writeHead(code, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(data)); }
 function readBody(req) { return new Promise((resolve,reject)=>{let body='';req.on('data',c=>{body+=c;if(body.length>1e5)req.destroy();});req.on('end',()=>{try{resolve(JSON.parse(body||'{}'));}catch{reject(new Error('JSON 格式錯誤'));}});req.on('error',reject);}); }
 function tokenFor(username) { const token=crypto.randomBytes(32).toString('hex'); sessions.set(token, username); return token; }
-function publicAccount(username) { const a=accounts[username]; return {username, profile:safeProfile(a.profile)}; }
+function publicAccount(username) { const a=accounts[username]; return {username: a.username || username, profile:safeProfile(a.profile)}; }
 function authUser(req) { const token=(req.headers.authorization||'').replace(/^Bearer\s+/i,''); return sessions.get(token); }
 const server = http.createServer(async (req,res)=>{
   try {
     const url = new URL(req.url, 'http://localhost');
+    if (req.method === 'GET' && url.pathname === '/api/health') {
+      return json(res, 200, { ok: true, service: '星界物語 Online', auth: true, dataDirectoryWritable: fs.existsSync(DATA_DIR) });
+    }
     if (req.method==='POST' && url.pathname==='/api/register') {
-      const b=await readBody(req), username=String(b.username||'').trim(), password=String(b.password||'');
+      const b=await readBody(req), username=normalizeUsername(b.username), password=String(b.password||'');
       if(!/^[\p{L}\p{N}_-]{3,16}$/u.test(username)) return json(res,400,{error:'帳號請使用 3～16 個中英文、數字或 _ - 字元。'});
       if(password.length<6 || password.length>72) return json(res,400,{error:'密碼長度需要 6～72 個字元。'});
-      if(accounts[username]) return json(res,409,{error:'這個帳號已經註冊。'});
+      if(Object.prototype.hasOwnProperty.call(accounts, username)) return json(res,409,{error:'這個帳號已經註冊，請直接登入。'});
       const salt=crypto.randomBytes(16).toString('hex');
       const hash=crypto.scryptSync(password,salt,64).toString('hex');
-      accounts[username]={salt,hash,profile:safeProfile({character:b.character})}; saveDB();
+      accounts[username]={username, salt,hash,profile:safeProfile({character:b.character})};
+      try { saveDB(); } catch (err) { delete accounts[username]; console.error('帳號資料保存失敗：', err); return json(res,500,{error:'伺服器無法保存帳號資料，請檢查 Render 磁碟設定。'}); }
       const token=tokenFor(username); return json(res,201,{token,...publicAccount(username)});
     }
     if(req.method==='POST' && url.pathname==='/api/login') {
-      const b=await readBody(req), username=String(b.username||'').trim(), password=String(b.password||''), a=accounts[username];
-      if(!a) return json(res,401,{error:'帳號或密碼錯誤。'});
+      const b=await readBody(req), username=normalizeUsername(b.username), password=String(b.password||''), a=accounts[username];
+      if(!a || !a.salt || !a.hash || password.length>72) return json(res,401,{error:'帳號或密碼錯誤。'});
       const hash=crypto.scryptSync(password,a.salt,64).toString('hex');
-      if(!crypto.timingSafeEqual(Buffer.from(hash,'hex'),Buffer.from(a.hash,'hex'))) return json(res,401,{error:'帳號或密碼錯誤。'});
+      const stored = Buffer.from(a.hash, 'hex');
+      const candidate = Buffer.from(hash, 'hex');
+      if(stored.length !== candidate.length || !crypto.timingSafeEqual(candidate,stored)) return json(res,401,{error:'帳號或密碼錯誤。'});
       const token=tokenFor(username); return json(res,200,{token,...publicAccount(username)});
     }
     if(req.method==='GET' && url.pathname==='/api/profile') {
