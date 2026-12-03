@@ -112,6 +112,28 @@ const QUESTS={
 const skillInfo={1:{name:'赫子突刺',cooldown:4,cost:0},2:{name:'赫子橫掃',cooldown:8,cost:0},3:{name:'血肉再生',cooldown:14,cost:0},4:{name:'獨眼覺醒',cooldown:28,cost:0}};
 const skillCD={1:0,2:0,3:0,4:0};
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,2300);}
+function label(text,color='#ffffff'){
+ const canvas=document.createElement('canvas');
+ const ctx=canvas.getContext('2d');
+ const fontSize=48,padX=22,padY=14;
+ ctx.font=`600 ${fontSize}px Arial, sans-serif`;
+ const width=Math.ceil(ctx.measureText(String(text)).width)+padX*2;
+ const height=fontSize+padY*2;
+ canvas.width=Math.max(128,width);canvas.height=height;
+ ctx.font=`600 ${fontSize}px Arial, sans-serif`;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='rgba(12,20,32,0.78)';
+ const r=14,x=2,y=2,w=canvas.width-4,h=canvas.height-4;
+ ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill();
+ ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.stroke();
+ ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,0.8)';ctx.shadowBlur=5;
+ ctx.fillText(String(text),canvas.width/2,canvas.height/2);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
+ sprite.scale.set(canvas.width/150,canvas.height/150,1);
+ sprite.userData.labelTexture=texture;
+ return sprite;
+}
 function chatLine(t){const d=document.createElement('div');d.className='msg';d.textContent=t;const box=document.querySelector('#messages');box.appendChild(d);box.scrollTop=box.scrollHeight;while(box.children.length>30)box.removeChild(box.firstChild);}
 function updateHud(){document.querySelector('#playerName').textContent=(username||'冒險者')+' · '+(CHARACTER_DATA[selectedCharacter]?.name||'金木研');document.querySelector('#level').textContent='Lv. '+level;document.querySelector('#hp').textContent=hp;const maxEl=document.querySelector('#maxHp');if(maxEl)maxEl.textContent=maxHp;document.querySelector('#hpbar').style.width=(hp/maxHp*100)+'%';document.querySelector('#xp').textContent=xp;document.querySelector('#gold').textContent=gold;document.querySelector('#zoneName').textContent=ZONES[currentZone].name;document.querySelector('#questText').textContent=activeQuestText();document.querySelector('#questProgress').textContent=activeQuestProgress();}
 function activeQuestText(){const q=Object.entries(quests).find(([id,v])=>v?.accepted&&!v?.completed);return q?QUESTS[q[0]]?.desc||'完成委託':'與冒險者公會 NPC 對話接取委託';}
